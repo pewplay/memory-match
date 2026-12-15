@@ -466,9 +466,48 @@
       if (S.turn === guestSeat) doFlip(guestSeat, m.i | 0);  // validates card and phase
     } else if (m.k === 'again') { againPeer = true; checkRematch(); }
   }
+  // Firebase RTDB (relay) drops null values and empty arrays/objects and
+  // stores arrays as objects with numeric keys: a snapshot sent with
+  // open: [] and every face null arrives with no open and no faces field
+  // at all, and a partly-revealed faces array arrives as a sparse object.
+  // Normalize everything array-like on receipt, preserving card indexes
+  // (the direct WebRTC path preserves JSON, the relay path does not).
+  function asArray(v) {
+    var out = [];
+    if (Array.isArray(v)) return v.slice();
+    if (v && typeof v === 'object') {
+      Object.keys(v).forEach(function (k) {
+        if (/^\d+$/.test(k)) out[+k] = v[k];
+      });
+    }
+    return out;
+  }
+  function normalizeSnapshot(snap) {
+    snap.faces = asArray(snap.faces);
+    snap.matched = asArray(snap.matched);
+    snap.open = asArray(snap.open).filter(function (i) { return typeof i === 'number'; });
+    var n = Math.max(snap.faces.length, snap.matched.length);
+    for (var i = 0; i < n; i++) {
+      if (snap.faces[i] === undefined) snap.faces[i] = null;   // face-down: never sent
+      if (snap.matched[i] === undefined) snap.matched[i] = 0;
+    }
+    snap.scores = snap.scores && typeof snap.scores === 'object' ? snap.scores : {};
+    snap.scores[1] = snap.scores[1] | 0;
+    snap.scores[2] = snap.scores[2] | 0;
+    snap.hostSeat = snap.hostSeat === 2 ? 2 : 1;
+    if (!LEVELS[snap.level]) snap.level = level;
+    snap.turn = snap.turn === 2 ? 2 : 1;
+    snap.moves = snap.moves | 0;
+    snap.phase = typeof snap.phase === 'string' ? snap.phase : 'choose';
+    snap.over = !!snap.over;
+    snap.winner = snap.winner | 0;
+    if (!snap.last || typeof snap.last !== 'object') snap.last = { kind: 'start' };
+    return snap;
+  }
   function applySnapshot(snap) {
     if (!snap || snap.seq <= appliedSeq) return;
     if (room && room.isHost) { appliedSeq = snap.seq; return; }
+    snap = normalizeSnapshot(snap);
     var wasOver = G && G.over;
     appliedSeq = snap.seq; G = snap;
     hostSeat = snap.hostSeat; mySeat = 3 - hostSeat; level = snap.level;
