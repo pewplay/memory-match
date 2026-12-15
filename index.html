@@ -2,34 +2,143 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1440">
   <title>Memory Match</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app">
-    <header class="bar">
-      <div class="stats">
-        <div class="stat"><span class="stat__label" data-t="moves"></span><span class="stat__value" id="moves">0</span></div>
-        <div class="stat"><span class="stat__label" data-t="time"></span><span class="stat__value" id="time">0:00</span></div>
-        <div class="stat"><span class="stat__label" data-t="best"></span><span class="stat__value" id="best">—</span></div>
-      </div>
-      <div class="controls">
-        <div class="levels" role="radiogroup" id="levels"></div>
-        <button class="btn" id="restart" type="button" data-t="restart"></button>
-      </div>
-    </header>
+  <!-- Original PewPlay card faces, drawn as SVG symbols (no emoji). -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="f-star" viewBox="0 0 100 100"><polygon points="50,6 62,38 96,38 68,58 78,92 50,71 22,92 32,58 4,38 38,38" fill="#f2b705"/></symbol>
+      <symbol id="f-moon" viewBox="0 0 100 100"><path d="M68 8a42 42 0 1 0 24 62A34 34 0 0 1 68 8z" fill="#5b6ee1"/></symbol>
+      <symbol id="f-sun" viewBox="0 0 100 100"><g stroke="#f28c13" stroke-width="7" stroke-linecap="round"><path d="M50 4v14M50 82v14M4 50h14M82 50h14M17 17l10 10M73 73l10 10M83 17L73 27M27 73L17 83"/></g><circle cx="50" cy="50" r="21" fill="#ffc61a"/></symbol>
+      <symbol id="f-heart" viewBox="0 0 100 100"><path d="M50 88C20 62 8 44 8 29A20 20 0 0 1 50 20a20 20 0 0 1 42 9c0 15-12 33-42 59z" fill="#e94f6a"/></symbol>
+      <symbol id="f-leaf" viewBox="0 0 100 100"><path d="M86 12C46 14 16 34 14 74c-1 8 2 13 6 14 40 2 64-30 66-76z" fill="#3aa655"/><path d="M22 82C38 58 58 38 82 22" fill="none" stroke="#1e6b34" stroke-width="5" stroke-linecap="round"/></symbol>
+      <symbol id="f-bell" viewBox="0 0 100 100"><path d="M50 10a8 8 0 0 1 8 8c14 4 22 15 22 34l5 20H15l5-20c0-19 8-30 22-34a8 8 0 0 1 8-8z" fill="#e8a13a"/><circle cx="50" cy="84" r="9" fill="#b96f14"/></symbol>
+      <symbol id="f-key" viewBox="0 0 100 100"><circle cx="34" cy="34" r="22" fill="none" stroke="#c99700" stroke-width="11"/><path d="M50 50L88 88M72 72l14-4M60 60l12-3" stroke="#c99700" stroke-width="11" stroke-linecap="round"/></symbol>
+      <symbol id="f-crown" viewBox="0 0 100 100"><polygon points="8,78 14,30 36,52 50,18 64,52 86,30 92,78" fill="#f2b705"/><rect x="10" y="80" width="80" height="10" rx="4" fill="#c47f02"/><circle cx="50" cy="64" r="7" fill="#e94f6a"/></symbol>
+      <symbol id="f-gem" viewBox="0 0 100 100"><polygon points="28,12 72,12 94,40 50,92 6,40" fill="#37b6c9"/><polygon points="28,12 50,40 6,40" fill="#7fd4e2"/><polygon points="72,12 94,40 50,40" fill="#1f8fa3"/><polygon points="50,40 94,40 50,92" fill="#2aa5ba"/></symbol>
+      <symbol id="f-flower" viewBox="0 0 100 100"><g fill="#e96ab0"><circle cx="50" cy="22" r="17"/><circle cx="76" cy="42" r="17"/><circle cx="66" cy="72" r="17"/><circle cx="34" cy="72" r="17"/><circle cx="24" cy="42" r="17"/></g><circle cx="50" cy="50" r="14" fill="#ffd166"/></symbol>
+      <symbol id="f-anchor" viewBox="0 0 100 100"><circle cx="50" cy="18" r="10" fill="none" stroke="#2e6f8e" stroke-width="8"/><path d="M50 28v58M24 44h52M14 62c4 18 18 28 36 28s32-10 36-28M14 62l-4-16M14 62l16-4M86 62l4-16M86 62l-16-4" fill="none" stroke="#2e6f8e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="f-rocket" viewBox="0 0 100 100"><path d="M50 4c16 14 22 34 18 56H32C28 38 34 18 50 4z" fill="#d95f43"/><circle cx="50" cy="36" r="10" fill="#bfe6f2"/><path d="M32 52L14 78l20-6M68 52l18 26-20-6" fill="#8e4a9e"/><path d="M42 66c2 12 5 20 8 30 3-10 6-18 8-30z" fill="#ffc61a"/></symbol>
+      <symbol id="i-cards" viewBox="0 0 100 100">
+        <rect x="8" y="16" width="46" height="64" rx="8" fill="#6a4af0" transform="rotate(-9 31 48)"/>
+        <rect x="8" y="16" width="46" height="64" rx="8" fill="none" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5" transform="rotate(-9 31 48)"/>
+        <rect x="44" y="12" width="48" height="68" rx="8" fill="#fffaf0" stroke="#d8cfc0" stroke-width="2" transform="rotate(7 68 46)"/>
+        <use href="#f-star" x="52" y="24" width="34" height="34" transform="rotate(7 68 46)"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <section class="board" id="board" aria-live="polite"></section>
+  <main id="app">
+    <div id="hud" class="hidden" aria-live="polite">
+      <span id="hud-turn" class="chip turn"></span>
+      <span id="hud-score" class="chip"></span>
+      <span id="hud-extra" class="chip"></span>
+    </div>
 
-    <div class="overlay hidden" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title">
-      <div class="card-panel">
-        <h1 id="win-title" data-t="won"></h1>
-        <p id="win-text"></p>
-        <button class="btn btn--primary" id="again" type="button" data-t="again"></button>
+    <section id="stage" class="hidden" aria-label="Memory cards">
+      <div id="board" role="group" aria-label="Cards. Flip two cards and find the matching pairs."></div>
+      <p id="result" aria-live="polite"></p>
+    </section>
+
+    <div class="topbar">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-cards"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Memory Match</h1>
+            <p class="pp-start-lead">Flip two cards at a time and remember where each picture hides. A pair stays face up — and in a duel it earns another turn.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1b1440"/><use href="#i-cards" x="46" y="6" width="68" height="68"/></svg>
+            <h2 class="pp-mode-title">Solo</h2>
+            <p class="pp-mode-text">Clear the board in as few moves as you can. Your best is saved for each board.</p>
+            <div class="pp-seg" role="group" aria-label="Board size">
+              <button class="seg-btn lvl" type="button" data-level="easy">Easy</button>
+              <button class="seg-btn lvl" type="button" data-level="normal">Normal</button>
+              <button class="seg-btn lvl" type="button" data-level="hard">Hard</button>
+            </div>
+            <button id="btn-solo" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1b1440"/><use href="#i-cards" x="40" y="6" width="68" height="68"/><rect x="6" y="8" width="40" height="16" rx="8" fill="#0e0a2a"/><text x="26" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#ffd166">CPU</text></svg>
+            <h2 class="pp-mode-title">vs Computer</h2>
+            <p class="pp-mode-text">You are ● Coral and start. Most pairs wins; a pair earns another turn.</p>
+            <div class="pp-seg" role="group" aria-label="Board size">
+              <button class="seg-btn lvl" type="button" data-level="easy">Easy</button>
+              <button class="seg-btn lvl" type="button" data-level="normal">Normal</button>
+              <button class="seg-btn lvl" type="button" data-level="hard">Hard</button>
+            </div>
+            <div class="pp-seg" role="group" aria-label="Computer memory">
+              <button class="seg-btn cpu" type="button" data-cpu="0">Forgetful</button>
+              <button class="seg-btn cpu" type="button" data-cpu="1">Sharp</button>
+              <button class="seg-btn cpu" type="button" data-cpu="2">Eagle-eyed</button>
+            </div>
+            <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1b1440"/><use href="#i-cards" x="46" y="2" width="68" height="68"/><circle cx="18" cy="76" r="9" fill="#e4572e"/><text x="18" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">1</text><rect x="133" y="67" width="18" height="18" rx="4" fill="#1f9e8f"/><text x="142" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">2</text></svg>
+            <h2 class="pp-mode-title">2 players</h2>
+            <p class="pp-mode-text">● Coral against ■ Teal on this device, taking turns at the same board.</p>
+            <div class="pp-seg" role="group" aria-label="Board size">
+              <button class="seg-btn lvl" type="button" data-level="easy">Easy</button>
+              <button class="seg-btn lvl" type="button" data-level="normal">Normal</button>
+              <button class="seg-btn lvl" type="button" data-level="hard">Hard</button>
+            </div>
+            <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1b1440"/><use href="#i-cards" x="46" y="10" width="68" height="68"/><path d="M64 14a22 22 0 0 1 32 0M70 20a13 13 0 0 1 20 0" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/></svg>
+            <h2 class="pp-mode-title">Online</h2>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match. The host starts and arbitrates.</p>
+            <div class="pp-seg" role="group" aria-label="Board size">
+              <button class="seg-btn lvl" type="button" data-level="easy">Easy</button>
+              <button class="seg-btn lvl" type="button" data-level="normal">Normal</button>
+              <button class="seg-btn lvl" type="button" data-level="hard">Hard</button>
+            </div>
+            <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
+          </article>
+        </div>
+        <button id="btn-continue" class="pp-btn hidden" type="button">Continue game</button>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-cards"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Memory Match</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
+
+  <script src="multiplayer/firebase-config.js"></script>
+  <script src="multiplayer/pewplay-mp.js"></script>
+  <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -1,23 +1,27 @@
 # Memory Match
 
-Gioco di memoria per [PewPlay](https://www.pewplay.com): gira le carte e trova tutte le coppie con meno mosse possibile. Tre livelli (Easy 4×3, Normal 4×4, Hard 5×4), record salvato per livello, giocabile con mouse, touch e tastiera.
+▶ **[Play Memory Match on PewPlay](https://www.pewplay.com/memory-match/)** — free, in your browser, no download.
 
-È anche il **gioco di test** della nuova pipeline:
+Flip the cards and find all the matching pairs. Play solo for a record, duel the computer or a friend here, or play online — free in your browser.
 
-- `game.json` usa tutti i campi (come si gioca, comandi, `featured`, `added`, `exclude`).
-- Parte con `"draft": true`: anche se è su `main` non va sul sito pubblico.
-- La cartella `docs/` non viene pubblicata (`"exclude": ["docs"]`).
-- Non c'è `og.png`: l'immagine per i link condivisi viene generata da `preview.png` + titolo.
+## How to play
 
-## Provarlo
+Tap a card to flip it, then flip a second one. Matching pictures stay face up; different ones flip back after a moment. Solo, finish with the fewest moves and the best time. In a duel, a pair scores for you and gives you another turn; when the board is clear, most pairs wins. Choose Easy, Normal or Hard to change the number of cards.
 
-- Da solo: apri `index.html`.
-- Dentro il sito, in locale: dalla cartella `pewplay` → `npm run dev -- --games .. --only memory-match`.
+| Input | Action |
+|---|---|
+| Click / Tap | Flip a card |
+| Tab + Enter | Play with the keyboard |
+| Arrow keys | Move between cards |
+| R | New game (offline modes) |
+| Esc / P | Pause |
+| M | Sound on or off |
 
-## Pubblicarlo
+## Run it locally
 
-1. Crea il branch `preview` e fai push → compare su `preview.<progetto>.pages.dev` (con il badge "Draft").
-2. Quando va bene: togli `"draft": true`, fai il merge di `preview` in `main` e push → online su pewplay.com/memory-match/.
-3. Per le modifiche successive lavora sempre su `preview` e fai il merge in `main` quando sono pronte.
+No build step: open `index.html` in a browser, or serve the folder with any static server.
 
-MIT
+## License
+
+Made by [PewPlay](https://www.pewplay.com). Code under [MIT](LICENSE), artwork, sounds and texts under [CC BY 4.0](LICENSE-ASSETS).
+You can reuse it, also commercially, as long as you credit PewPlay: see [CREDITS.md](CREDITS.md).

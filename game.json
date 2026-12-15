@@ -1,36 +1,83 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
-  "title": "Memory Match",
-  "description": "Flip the cards and find all the matching pairs in as few moves as possible. A relaxing free memory game for your browser.",
-  "howToPlay": "Turn over two cards at a time. If they show the same picture they stay face up, otherwise they flip back. Remember where each picture is and clear the board with the fewest moves and the best time. Choose Easy, Normal or Hard to change the number of cards.",
+  "about": "Memory Match is the classic pairs game: a board of face-down cards, each picture hiding in exactly two places. Flip two cards at a time; if they match they stay face up, otherwise they flip back and you have to remember where they were.\n\nOn your own, clear the board in as few moves as you can — Easy has 6 pairs, Normal 8 and Hard 10, and your best moves and time are saved for each board. In a duel against the computer, a friend on this device or a friend online, a found pair is yours and earns you another turn, so one good memory streak can sweep the board. Most pairs wins, and a draw is possible.\n\nThe computer comes in three memories: Forgetful, Sharp and Eagle-eyed. Online, the host deals and arbitrates every flip, and a card's face is only ever sent once it has been turned over.",
+  "added": "2026-09-26",
+  "author": "PewPlay",
+  "category": "Puzzle",
   "controls": [
     {
-      "input": "Click / Tap",
-      "action": "Flip a card"
+      "action": "Flip a card",
+      "input": "Click / Tap"
     },
     {
-      "input": "Tab + Enter",
-      "action": "Play with the keyboard"
+      "action": "Play with the keyboard",
+      "input": "Tab + Enter"
     },
     {
-      "input": "R",
-      "action": "New game"
+      "action": "Move between cards",
+      "input": "Arrow keys"
+    },
+    {
+      "action": "New game (offline modes)",
+      "input": "R"
+    },
+    {
+      "action": "Pause",
+      "input": "Esc / P"
+    },
+    {
+      "action": "Sound on or off",
+      "input": "M"
     }
   ],
-  "category": "Puzzle",
+  "cover": "cover.png",
+  "description": "Flip the cards and find all the matching pairs. Play solo for a record, duel the computer or a friend here, or play online — free in your browser.",
+  "faq": [
+    {
+      "answer": "Yes. Memory Match is free and runs in your browser, with no download or sign-up.",
+      "question": "Is Memory Match free to play?"
+    },
+    {
+      "answer": "Yes. Tap the cards to flip them; the board fits the screen on phones, tablets and computers.",
+      "question": "Can I play Memory Match on a phone or tablet?"
+    },
+    {
+      "answer": "Easy has 6 pairs on a 4 by 3 board, Normal has 8 pairs on 4 by 4, and Hard has 10 pairs on 5 by 4.",
+      "question": "How many pairs are there?"
+    },
+    {
+      "answer": "Yes. Two players can share this device, taking turns at the same board, or play online: open Online, share the code with a friend, or take a quick match. You swap sides in a rematch.",
+      "question": "Can I play Memory Match against a friend?"
+    },
+    {
+      "answer": "It depends on its memory. Forgetful remembers about a quarter of the cards it sees, Sharp about half, and Eagle-eyed most of them. Eagle-eyed on the Hard board is a real challenge.",
+      "question": "How strong is the computer?"
+    }
+  ],
+  "featured": true,
+  "howToPlay": "Tap a card to flip it, then flip a second one. Matching pictures stay face up; different ones flip back after a moment. Solo, finish with the fewest moves and the best time. In a duel, a pair scores for you and gives you another turn; when the board is clear, most pairs wins. Choose Easy, Normal or Hard to change the number of cards.",
+  "orientation": "any",
+  "playMode": "Both",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
   "tags": [
     "memory",
     "cards",
     "pairs",
     "brain",
-    "relax"
+    "relax",
+    "two player",
+    "multiplayer",
+    "online"
   ],
-  "author": "PewPlay",
-  "playMode": "SinglePlayer",
-  "orientation": "any",
-  "featured": true,
-  "added": "2026-09-26",
-  "exclude": [
-    "docs"
-  ]
+  "tips": [
+    "Flip cards in a pattern — row by row — so positions are easier to remember.",
+    "Say the picture and its place out loud: 'moon, top right' sticks better than a glance.",
+    "In a duel, a pair earns another turn: cash in every pair you know before exploring.",
+    "When you are ahead late in a duel, flipping two cards you already know are different gives your rival no new information."
+  ],
+  "title": "Memory Match"
 }
