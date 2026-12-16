@@ -6,7 +6,7 @@ Flip the cards and find all the matching pairs. Play solo for a record, duel the
 
 ## How to play
 
-Tap a card to flip it, then flip a second one. Matching pictures stay face up; different ones flip back after a moment. Solo, finish with the fewest moves and the best time. In a duel, a pair scores for you and gives you another turn; when the board is clear, most pairs wins. Choose Easy, Normal or Hard to change the number of cards.
+Tap a card to flip it, then flip a second one. Matching pictures stay face up; different ones flip back after a moment. Solo, finish with the fewest moves and the best time. In a duel, a pair scores for you and gives you another turn; when the board is clear, most pairs wins. Choose Easy, Normal or Hard to change the number of cards. Tap or click the cards directly; the red button at the top right is fullscreen, and online a small ping readout sits at the bottom left.
 
 | Input | Action |
 |---|---|
@@ -14,7 +14,8 @@ Tap a card to flip it, then flip a second one. Matching pictures stay face up; d
 | Tab + Enter | Play with the keyboard |
 | Arrow keys | Move between cards |
 | R | New game (offline modes) |
-| Esc / P | Pause |
+| Red button (top right) | Fullscreen on or off |
+| Esc / P | Pause (Esc leaves fullscreen first) |
 | M | Sound on or off |
 
 ## Run it locally

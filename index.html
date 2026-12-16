@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1b1440">
+  <meta name="theme-color" content="#f6ead6">
   <title>Memory Match</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <!-- Original PewPlay card faces, drawn as SVG symbols (no emoji). -->
@@ -27,7 +26,7 @@
       <symbol id="f-anchor" viewBox="0 0 100 100"><circle cx="50" cy="18" r="10" fill="none" stroke="#2e6f8e" stroke-width="8"/><path d="M50 28v58M24 44h52M14 62c4 18 18 28 36 28s32-10 36-28M14 62l-4-16M14 62l16-4M86 62l4-16M86 62l-16-4" fill="none" stroke="#2e6f8e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="f-rocket" viewBox="0 0 100 100"><path d="M50 4c16 14 22 34 18 56H32C28 38 34 18 50 4z" fill="#d95f43"/><circle cx="50" cy="36" r="10" fill="#bfe6f2"/><path d="M32 52L14 78l20-6M68 52l18 26-20-6" fill="#8e4a9e"/><path d="M42 66c2 12 5 20 8 30 3-10 6-18 8-30z" fill="#ffc61a"/></symbol>
       <symbol id="i-cards" viewBox="0 0 100 100">
-        <rect x="8" y="16" width="46" height="64" rx="8" fill="#6a4af0" transform="rotate(-9 31 48)"/>
+        <rect x="8" y="16" width="46" height="64" rx="8" fill="#175e57" transform="rotate(-9 31 48)"/>
         <rect x="8" y="16" width="46" height="64" rx="8" fill="none" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5" transform="rotate(-9 31 48)"/>
         <rect x="44" y="12" width="48" height="68" rx="8" fill="#fffaf0" stroke="#d8cfc0" stroke-width="2" transform="rotate(7 68 46)"/>
         <use href="#f-star" x="52" y="24" width="34" height="34" transform="rotate(7 68 46)"/>
@@ -37,10 +36,17 @@
 
   <main id="app">
     <div id="hud" class="hidden" aria-live="polite">
-      <span id="hud-turn" class="chip turn"></span>
-      <span id="hud-score" class="chip"></span>
-      <span id="hud-extra" class="chip"></span>
+      <div id="hud-mode">
+        <div id="hud-turn" class="mode-name"></div>
+        <div id="hud-extra" class="mode-sub"></div>
+      </div>
+      <div id="scoreboard">
+        <div class="sb-label" id="sb-label">Pairs</div>
+        <div id="hud-score" class="sb-score"></div>
+      </div>
     </div>
+
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
 
     <section id="stage" class="hidden" aria-label="Memory cards">
       <div id="board" role="group" aria-label="Cards. Flip two cards and find the matching pairs."></div>
@@ -48,6 +54,9 @@
     </section>
 
     <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -62,12 +71,12 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-cards"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Memory Match</h1>
-            <p class="pp-start-lead">Flip two cards at a time and remember where each picture hides. A pair stays face up — and in a duel it earns another turn.</p>
+            <p class="pp-start-lead">Flip two cards at a time and remember where each picture hides. A pair stays face up — and in a duel it earns another turn. Tap or click the cards; the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1b1440"/><use href="#i-cards" x="46" y="6" width="68" height="68"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#175e57"/><use href="#i-cards" x="46" y="6" width="68" height="68"/></svg>
             <h2 class="pp-mode-title">Solo</h2>
             <p class="pp-mode-text">Clear the board in as few moves as you can. Your best is saved for each board.</p>
             <div class="pp-seg" role="group" aria-label="Board size">
@@ -78,7 +87,7 @@
             <button id="btn-solo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1b1440"/><use href="#i-cards" x="40" y="6" width="68" height="68"/><rect x="6" y="8" width="40" height="16" rx="8" fill="#0e0a2a"/><text x="26" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#ffd166">CPU</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#175e57"/><use href="#i-cards" x="40" y="6" width="68" height="68"/><rect x="6" y="8" width="40" height="16" rx="8" fill="#0f423d"/><text x="26" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#ffd166">CPU</text></svg>
             <h2 class="pp-mode-title">vs Computer</h2>
             <p class="pp-mode-text">You are ● Coral and start. Most pairs wins; a pair earns another turn.</p>
             <div class="pp-seg" role="group" aria-label="Board size">
@@ -94,7 +103,7 @@
             <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1b1440"/><use href="#i-cards" x="46" y="2" width="68" height="68"/><circle cx="18" cy="76" r="9" fill="#e4572e"/><text x="18" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">1</text><rect x="133" y="67" width="18" height="18" rx="4" fill="#1f9e8f"/><text x="142" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">2</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#175e57"/><use href="#i-cards" x="46" y="2" width="68" height="68"/><circle cx="18" cy="76" r="9" fill="#e4572e"/><text x="18" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">1</text><rect x="133" y="67" width="18" height="18" rx="4" fill="#1f9e8f"/><text x="142" y="80" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">2</text></svg>
             <h2 class="pp-mode-title">2 players</h2>
             <p class="pp-mode-text">● Coral against ■ Teal on this device, taking turns at the same board.</p>
             <div class="pp-seg" role="group" aria-label="Board size">
@@ -105,9 +114,9 @@
             <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1b1440"/><use href="#i-cards" x="46" y="10" width="68" height="68"/><path d="M64 14a22 22 0 0 1 32 0M70 20a13 13 0 0 1 20 0" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#175e57"/><use href="#i-cards" x="46" y="10" width="68" height="68"/><path d="M64 14a22 22 0 0 1 32 0M70 20a13 13 0 0 1 20 0" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Play a friend with a code, or a quick match. The host starts and arbitrates.</p>
+            <p class="pp-mode-text">Play a friend with a code, or a quick match. The host starts and arbitrates; ping sits bottom-left.</p>
             <div class="pp-seg" role="group" aria-label="Board size">
               <button class="seg-btn lvl" type="button" data-level="easy">Easy</button>
               <button class="seg-btn lvl" type="button" data-level="normal">Normal</button>
@@ -141,6 +150,5 @@
   <script src="multiplayer/pewplay-mp.js"></script>
   <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>
