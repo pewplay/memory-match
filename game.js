@@ -12,7 +12,10 @@
    wins, draws are possible. Turn-based multiplayer: no pewplay-net.js, no
    latency rule 4a, no lag-test. Online the host arbitrates every flip and
    the snapshot sent to the guest contains a card's face only once that card
-   is face up or matched — face-down faces never leave the host. */
+   is face up or matched — face-down faces never leave the host.
+   Rifacimento: parlor card-table identity, zero bars (turn panel top-left,
+   big scoreboard top-centre, red fullscreen top-right also in menu, mini
+   ping bottom-left online only), cards tapped directly, no touch buttons. */
 (function () {
   'use strict';
 
@@ -112,6 +115,7 @@
   var startEl = $('start'), stageEl = $('stage'), hudEl = $('hud');
   var boardEl = $('board'), resultEl = $('result');
   var hudTurn = $('hud-turn'), hudScore = $('hud-score'), hudExtra = $('hud-extra');
+  var hudMode = $('hud-mode'), sbLabel = $('sb-label');
   var recordEl = $('record');
   var cardEls = [], builtFor = '';
 
@@ -205,15 +209,17 @@
     var total = pairsTotal(v);
     if (mode === 'solo') {
       hudTurn.textContent = 'Solo · ' + LEVELS[v.level].label;
-      hudTurn.classList.remove('p2');
-      hudScore.textContent = 'Pairs ' + v.scores[1] + '/' + total;
+      hudMode.classList.remove('p2');
+      sbLabel.textContent = 'Pairs found';
+      hudScore.textContent = v.scores[1] + ' / ' + total;
       var best = store('best-' + v.level);
       hudExtra.textContent = 'Moves ' + v.moves + ' · ' + fmtTime(v.seconds) +
         (best ? ' · Best ' + best.moves + ' · ' + fmtTime(best.seconds) : '');
     } else {
       hudTurn.textContent = v.over ? 'Game over'
         : MARKS[v.turn] + ' ' + (isYou(v.turn) ? 'Your turn' : n[v.turn] + '…');
-      hudTurn.classList.toggle('p2', v.turn === 2);
+      hudMode.classList.toggle('p2', v.turn === 2 && !v.over);
+      sbLabel.textContent = 'Pairs won';
       hudScore.textContent = MARKS[1] + ' ' + v.scores[1] + ' — ' + v.scores[2] + ' ' + MARKS[2];
       hudExtra.textContent = 'Pairs left ' + (total - v.scores[1] - v.scores[2]) +
         ' · Moves ' + v.moves;
@@ -459,8 +465,19 @@
     };
   }
   function broadcast() { if (room && room.isHost && S) room.replaceState(snapshot()); }
+  function sendProbe(k, t) {
+    if (!room) return;
+    try { if (!room.sendDirect({ k: k, t: t }, { reliable: true })) room.send(k, { k: k, t: t }); }
+    catch (e) { /* ping is best-effort */ }
+  }
   function hostReceive(m) {
-    if (!room || !room.isHost || !S) return;
+    if (!room || !S) return;
+    if (m.k === 'ping') { sendProbe('pong', m.t); return; }
+    if (m.k === 'pong') {
+      if (m.t) { var rtt = performance.now() - m.t; netRtt = netRtt == null ? rtt : netRtt + (rtt - netRtt) * 0.4; syncPing(); }
+      return;
+    }
+    if (!room.isHost) return;
     var guestSeat = 3 - hostSeat;
     if (m.k === 'flip') {
       if (S.turn === guestSeat) doFlip(guestSeat, m.i | 0);  // validates card and phase
@@ -557,6 +574,7 @@
     againMe = false; againPeer = false; timers = []; gameId++;
     stateSeq = 0; appliedSeq = 0; G = null; waitingShown = false;
     lastPeerSeen = performance.now(); lastPeerBeat = 0; beatTimer = 0;
+    netRtt = null; syncPing();
     store('played', (store('played') || 0) + 1);
     showStage();
     if (r.isHost) {
@@ -583,6 +601,7 @@
         }
       });
     });
+    sendProbe('ping', performance.now());
     r.on('player-left', function () { leftAlone('Your rival left the game.'); });
     r.on('closed', function (ev) { if (ev && ev.reason !== 'left') leftAlone('The game was closed.'); });
   }
@@ -592,10 +611,12 @@
   }
   function leaveOnline() {
     if (room) { var r = room; room = null; try { r.leave(); } catch (e) {} }
+    netRtt = null; syncPing();
   }
 
   /* ---------- screens / save ---------- */
   function showStage() {
+    $('btn-pause').style.visibility = 'visible';
     startEl.classList.add('hidden');
     stageEl.classList.remove('hidden'); hudEl.classList.remove('hidden');
     hidePanel();
@@ -646,6 +667,7 @@
     saveContinue();
     leaveOnline();
     playing = false; paused = false; timers = []; gameId++;
+    $('btn-pause').style.visibility = 'hidden';
     hidePanel();
     stageEl.classList.add('hidden'); hudEl.classList.add('hidden');
     startEl.classList.remove('hidden');
@@ -734,10 +756,51 @@
   soundBtn.addEventListener('click', function (e) { e.currentTarget.blur(); toggleSound(); });
   syncSound(); syncSegs(); syncContinue();
 
+  /* fullscreen: red button inside the game, also in the menu.
+     Safari iPhone has no element fullscreen: button hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur(); sClick();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+
+  /* mini ping, bottom-left, online only */
+  var pingEl = $('ping'), pingMs = $('ping-ms');
+  var netRtt = null;
+  function syncPing() {
+    var show = playing && mode === 'online' && netRtt != null;
+    pingEl.classList.toggle('hidden', !show);
+    if (show) {
+      var ms = Math.round(netRtt);
+      pingMs.textContent = ms + ' ms';
+      pingEl.className = ms <= 150 ? '' : ms <= 400 ? 'warn' : 'bad';
+    }
+  }
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'm' || e.key === 'M') { toggleSound(); return; }
     if (!playing) return;
     if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      if (e.key === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
       if (panelOpen) hidePanel(); else pauseGame();
       return;
     }
@@ -810,7 +873,7 @@
     }
     if (mode === 'online' && room && playing) {
       beatTimer -= dt;
-      if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} }
+      if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} sendProbe('ping', performance.now()); }
       var vv = view();
       var silent = (now - lastPeerSeen) / 1000;
       if (silent > 30 && vv && !vv.over) { leftAlone('Your rival lost the connection or closed the game.'); lastPeerSeen = now; }
@@ -824,6 +887,7 @@
   }
   resetGame();
   playing = false;
+  $('btn-pause').style.visibility = 'hidden';
   var demoN = /[?&]demo=([1-3])/.exec(location.search);
   if (demoN) demo(+demoN[1]);
   requestAnimationFrame(frame);
