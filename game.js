@@ -405,6 +405,8 @@
     $('ov-primary').textContent = primary;
     $('ov-secondary').textContent = secondary;
     primaryFn = pf; secondaryFn = sf;
+    /* pp-sec-dup: niente secondo pulsante uguale al primo */
+    document.getElementById('ov-secondary').style.display = (!secondary || secondary === primary) ? 'none' : '';
     $('overlay').classList.remove('hidden');
     panelOpen = true;
     $('ov-primary').focus();
