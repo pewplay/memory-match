@@ -35,14 +35,23 @@
     }
   ],
   "cover": "cover.png",
-  "description": "Flip the cards and find all the matching pairs. Play solo for a record, duel the computer or a friend here, or play online — free in your browser.",
+  "seoTitle": "Memory Match: Free 2 Player Card Pairs Game",
+  "description": "Memory Match is a free online pairs game: flip cards to find matches solo, duel the computer or a friend here, or challenge a friend online.",
   "faq": [
+    {
+      "question": "How do you win at Memory Match?",
+      "answer": "Flip cards in an orderly pattern so positions are easier to recall, and name each picture and its place to yourself. In a duel, collect every pair you know before exploring new cards."
+    },
+    {
+      "question": "Can you play Memory Match against the computer?",
+      "answer": "Yes. The computer has three memory levels: Forgetful, Sharp and Eagle-eyed. You take turns on the same board, and whoever collects most pairs wins."
+    },
     {
       "answer": "Yes. Memory Match is free and runs in your browser, with no download or sign-up.",
       "question": "Is Memory Match free to play?"
     },
     {
-      "answer": "Yes. Tap the cards to flip them; the card table fits the screen on phones, tablets and computers, and the red button at the top right switches fullscreen on and off.",
+      "answer": "Yes. Tap the cards to flip them; the card table fits the screen on phones, tablets and computers.",
       "question": "Can I play Memory Match on a phone or tablet?"
     },
     {
@@ -50,7 +59,7 @@
       "question": "How many pairs are there?"
     },
     {
-      "answer": "Yes. Two players can share this device, taking turns at the same board, or play online: open Online, share the code with a friend, or take a quick match. You swap sides in a rematch. Online, a small ping readout at the bottom left shows the connection delay.",
+      "answer": "Yes. Two players can share this device, taking turns at the same board, or play online: open Online, share the code with a friend, or take a quick match. You swap sides in a rematch.",
       "question": "Can I play Memory Match against a friend?"
     },
     {
@@ -59,7 +68,7 @@
     }
   ],
   "featured": true,
-  "howToPlay": "Tap a card to flip it, then flip a second one. Matching pictures stay face up; different ones flip back after a moment. Solo, finish with the fewest moves and the best time. In a duel, a pair scores for you and gives you another turn; when the board is clear, most pairs wins. Choose Easy, Normal or Hard to change the number of cards. Tap or click the cards directly; the red button at the top right is fullscreen, and online a small ping readout sits at the bottom left.",
+  "howToPlay": "In Memory Match, you find all the pairs hidden on a board of face-down cards. Tap or click a card to flip it, then flip a second one. Matching pictures stay face up, while different ones turn back after a moment, so remember where they were. Easy has 6 pairs, Normal 8 and Hard 10.\n\nPlaying solo, you try to clear the board in as few moves and as little time as possible, and your best results are saved. In a duel, each pair you find scores for you and earns another turn. When the board is clear, the player with most pairs wins, and a draw is possible. Challenge the computer, a friend on the same device or a friend online.",
   "orientation": "any",
   "playMode": "Both",
   "screenshots": [
