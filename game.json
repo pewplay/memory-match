@@ -67,7 +67,6 @@
       "question": "How strong is the computer?"
     }
   ],
-  "featured": true,
   "howToPlay": "In Memory Match, you find all the pairs hidden on a board of face-down cards. Tap or click a card to flip it, then flip a second one. Matching pictures stay face up, while different ones turn back after a moment, so remember where they were. Easy has 6 pairs, Normal 8 and Hard 10.\n\nPlaying solo, you try to clear the board in as few moves and as little time as possible, and your best results are saved. In a duel, each pair you find scores for you and earns another turn. When the board is clear, the player with most pairs wins, and a draw is possible. Challenge the computer, a friend on the same device or a friend online.",
   "orientation": "any",
   "playMode": "Both",
